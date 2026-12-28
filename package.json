@@ -1,0 +1,18 @@
+{
+  "name": "claude-deck",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Multi-AI web cockpit with isolated sessions, panes, custom CSS, prompt broadcast, response capture and workspace presets.",
+  "main": "src/main.js",
+  "scripts": {
+    "postinstall": "install-electron",
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer.js && node --check src/claude-sidebar.js && node --check src/pane-layout.js && node --check src/activation.js && node --check src/claude-composer.js && node --check src/claude-health.js && node --check src/command-palette.js && node --check src/palette-preload.js && node --check src/palette.js && node --check src/chat-search.js && node --check src/claude-transfer-adapter.js && node --check src/local-bridge.js && node --check src/claude-bridge-adapter.js && node --check src/gemini-bridge-adapter.js && node --check scripts/deck-bridge.cjs && node --check src/companion.js && node --check src/floating-companion.js",
+    "test:bridge-transfer": "electron scripts/bridge-transfer-smoke.cjs --ozone-platform=wayland"
+  },
+  "devDependencies": {
+    "electron": "^43.3.0"
+  }
+}

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --bg-elevated: #21252b;
+    --bg-card: #1f232a;
+    --bg-input: #262626;
+    --border: #333;
+    --border-soft: #2a2a2a;
+    --text: #ddd;
+    --text-strong: #eceff4;
+    --text-dim: #888;
+    --text-faint: #666;
+    --blue: #5e81ac;
+    --blue-hover: #81a1c1;
+    --green: #a3be8c;
+    --green-hover: #b5d0a0;
+    --red: #bf616a;
+    --red-bg: #4c1d1d;
+    --red-bg-hover: #632424;
+    --orange: #d08770;
+    --cyan: #88c0d0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 380px;
+    font-family: -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+  }
+
+  /* Header */
+  #header {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  #header .title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+  #header .sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Panels */
+  #capture-panel, #history-panel { padding: 14px 16px; }
+  #capture-panel { border-bottom: 1px solid var(--border); }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-strong);
+    margin-bottom: 8px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin: 10px 0 4px 0;
+  }
+  label:first-child { margin-top: 0; }
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid #3a3a3a;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 12px;
+    font-family: inherit;
+    transition: border-color 150ms;
+  }
+  input[type="text"]:focus, textarea:focus, #tag-input:focus {
+    outline: none;
+    border-color: var(--blue);
+  }
+  textarea#note {
+    resize: none;
+    min-height: 30px;
+    transition: min-height 150ms;
+  }
+  textarea#note:focus, textarea#note.expanded {
+    min-height: 60px;
+  }
+
+  /* Tag editor (chips à la Gmail) */
+  #tags-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-input);
+    border: 1px solid #3a3a3a;
+    border-radius: 6px;
+    padding: 5px 7px;
+  }
+  #tags-editor:focus-within { border-color: var(--blue); }
+  .tag-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag-chip-editable {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #2e3440;
+    color: var(--cyan);
+    border-radius: 10px;
+    padding: 2px 4px 2px 8px;
+    font-size: 10px;
+  }
+  .tag-chip-remove {
+    background: none;
+    border: none;
+    color: var(--cyan);
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 0 2px;
+    width: auto;
+  }
+  .tag-chip-remove:hover { color: #fff; background: none; }
+  .tag-input {
+    flex: 1;
+    min-width: 80px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 12px;
+    font-family: inherit;
+    padding: 3px 2px;
+  }
+  .tag-input:focus { outline: none; }
+
+  #tag-suggestions {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tag-chip {
+    font-size: 10px;
+    background: #2e3440;
+    color: var(--cyan);
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: background 150ms;
+  }
+  .tag-chip:hover { background: #3b4252; }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+  .checkbox-row input { margin: 0; }
+
+  #dup-warning {
+    display: none;
+    margin-top: 8px;
+    background: #3b2f1f;
+    border: 1px solid var(--orange);
+    color: var(--orange);
+    font-size: 11px;
+    border-radius: 6px;
+    padding: 8px;
+  }
+  #dup-warning.show { display: block; }
+
+  button {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms, transform 150ms;
+  }
+  button:hover { background: var(--blue-hover); }
+  button:disabled { background: #3a3a3a; cursor: default; }
+
+  #capture {
+    width: 100%;
+    padding: 11px;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  #capture-hint {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 6px;
+  }
+  #status {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--green);
+    min-height: 16px;
+    text-align: center;
+    transition: opacity 300ms;
+  }
+  #status.error { color: var(--red); }
+  #status.fade { opacity: 0; }
+
+  /* Recherche + tri */
+  #controls-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  #search {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid #3a3a3a;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  #search:focus { outline: none; border-color: var(--blue); }
+  #sort {
+    background: var(--bg-input);
+    border: 1px solid #3a3a3a;
+    color: var(--text);
+    border-radius: 6px;
+    font-size: 11px;
+    padding: 0 6px;
+  }
+
+  #history {
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #history-empty { font-size: 11px; color: var(--text-faint); padding: 8px 0; }
+
+  /* Cartes session */
+  .s-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+    transition: transform 150ms, border-color 150ms, box-shadow 150ms;
+  }
+  .s-card:hover {
+    transform: translateY(-2px);
+    border-color: #3d4351;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+  .s-card-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .s-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .s-name {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-strong);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-menu-btn {
+    background: transparent;
+    color: var(--text-dim);
+    padding: 2px 6px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 4px;
+    width: auto;
+  }
+  .s-menu-btn:hover { background: #2e333c; color: var(--text-strong); }
+  .s-meta { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+  .s-tags { font-size: 10px; color: var(--cyan); margin-top: 3px; }
+  .s-favicons {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 5px;
+  }
+  .favicon-chip {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: #262626;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .favicon-more { font-size: 9px; color: var(--text-faint); margin-left: 2px; }
+
+  .s-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .s-open {
+    flex: 1;
+    padding: 6px;
+    font-size: 11px;
+    background: var(--green);
+    color: #16241a;
+  }
+  .s-open:hover { background: var(--green-hover); }
+
+  .s-menu {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .s-menu.open { display: flex; }
+  .s-menu button {
+    width: 100%;
+    text-align: left;
+    background: #262b33;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 7px 9px;
+  }
+  .s-menu button:hover { background: #2e343e; }
+  .s-menu button[data-action="delete"] {
+    background: var(--red-bg);
+    color: var(--orange);
+    margin-top: 2px;
+  }
+  .s-menu button[data-action="delete"]:hover { background: var(--red-bg-hover); }
+
+  /* Backup discret (juste un rappel, l'action vraie est dans Options) */
+  #backup-hint {
+    font-size: 10px;
+    color: var(--text-faint);
+    text-align: center;
+    margin-top: 10px;
+  }
+  #backup-hint a { color: var(--text-faint); }
+  #backup-hint a:hover { color: var(--cyan); }
+
+  /* Bloc IA (V9) */
+  #ai-tabs-box {
+    margin: 0 16px 12px;
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+  }
+  #ai-tabs-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-strong);
+    margin-bottom: 6px;
+  }
+  #ai-tabs-open {
+    width: 100%;
+    padding: 8px;
+    font-size: 12px;
+    background: #b48ead;
+    color: #241b28;
+  }
+  #ai-tabs-open:hover { background: #c79fc4; }
+  #ai-tabs-status {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 6px;
+    text-align: center;
+    min-height: 12px;
+  }
+  #ai-tabs-hint {
+    font-size: 10px;
+    color: var(--text-faint);
+    text-align: center;
+    margin-top: 4px;
+  }
+  #ai-tabs-hint a { color: var(--text-faint); }
+  #ai-tabs-hint a:hover { color: var(--cyan); }
+
+  /* Footer */
+  #footer {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 10px 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+  #footer a {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-decoration: none;
+    transition: color 150ms;
+  }
+  #footer a:hover { color: var(--cyan); }
+
+  /* Modale édition */
+  #edit-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  #edit-overlay.open { display: flex; }
+  #edit-modal {
+    background: var(--bg-elevated);
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+    padding: 14px;
+    width: 280px;
+  }
+  #edit-modal h2 { font-size: 12px; margin: 0 0 8px 0; color: #fff; }
+  #edit-modal .row { display: flex; gap: 6px; margin-top: 12px; }
+  #edit-modal .row button { font-size: 11px; padding: 8px; flex: 1; }
+  .btn-cancel { background: #3b4252; }
+  .btn-cancel:hover { background: #4c566a; }
+  .btn-save { background: var(--green); color: #16241a; }
+  .btn-save:hover { background: var(--green-hover); }
+</style>
+</head>
+<body>
+  <div id="header">
+    <div class="title">🧠 Session Manager</div>
+    <div class="sub" id="header-sub">…</div>
+  </div>
+
+  <div id="capture-panel">
+    <label for="name">Nom</label>
+    <input type="text" id="name" placeholder="ex: Recherche Nothing Link">
+
+    <label for="tag-input-root">Tags</label>
+    <div id="tags-editor"></div>
+    <div id="tag-suggestions"></div>
+
+    <label for="note">Note</label>
+    <textarea id="note" placeholder="Ajouter une note..."></textarea>
+
+    <label class="checkbox-row" for="all-windows">
+      <input type="checkbox" id="all-windows">
+      Capturer toutes les fenêtres ouvertes
+    </label>
+
+    <div id="dup-warning"></div>
+
+    <button id="capture">🚀 Capturer</button>
+    <div id="capture-hint"></div>
+    <div id="status"></div>
+  </div>
+
+  <div id="ai-tabs-box">
+    <div id="ai-tabs-title">🤖 Sites IA</div>
+    <button id="ai-tabs-open">Ouvrir mes sites IA (containers)</button>
+    <div id="ai-tabs-status"></div>
+    <div id="ai-tabs-hint">Configurer la liste → <a id="ai-tabs-options-link" href="#">Options</a></div>
+  </div>
+
+  <div id="history-panel">
+    <div class="panel-title">📚 Historique</div>
+    <div id="controls-row">
+      <input type="text" id="search" placeholder="🔍 Rechercher (nom / tag)...">
+      <select id="sort">
+        <option value="date_desc">Récent</option>
+        <option value="date_asc">Ancien</option>
+        <option value="name">Nom</option>
+        <option value="tabs">Nb onglets</option>
+      </select>
+    </div>
+    <div id="history"></div>
+    <div id="backup-hint">Export/import de tout l'historique → <a id="backup-link" href="#">Options</a></div>
+  </div>
+
+  <div id="footer">
+    <a id="options-link" href="#">⚙ Options</a>
+    <a id="doctor-link" href="doctor.html" target="_blank">🩺 Doctor</a>
+  </div>
+
+  <div id="edit-overlay">
+    <div id="edit-modal">
+      <h2>Modifier la session</h2>
+      <label for="edit-name">Nom</label>
+      <input type="text" id="edit-name">
+      <label for="edit-tags-root">Tags</label>
+      <div id="edit-tags-editor"></div>
+      <label for="edit-note">Note</label>
+      <textarea id="edit-note"></textarea>
+      <div class="row">
+        <button class="btn-cancel" id="edit-cancel">Annuler</button>
+        <button class="btn-save" id="edit-save">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

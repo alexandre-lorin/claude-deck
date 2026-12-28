@@ -1,0 +1,37 @@
+const {_electron}=require('/tmp/deck-ui-tools/node_modules/playwright');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
+const project=path.resolve(__dirname,'..'),profile=fs.mkdtempSync(path.join(os.tmpdir(),'deck-polish-'));let app;
+const fixture='<!doctype html><title>Projet exemple</title><main><textarea aria-label="Message"></textarea><button data-testid="chat-input-stop" style="display:none">Stop</button></main>';
+(async()=>{try{
+ const harness=profile+'/main.cjs';fs.writeFileSync(harness,`const {app}=require('electron');app.setPath('userData',${JSON.stringify(profile)});app.on('browser-window-created',(_,w)=>{w.once('ready-to-show',()=>{if(!w.isDestroyed())w.hide();});w.webContents.on('render-process-gone',(_,d)=>console.error('Renderer test arrêté',d.reason));});app.on('web-contents-created',(_,wc)=>{wc.debugger.attach('1.3');wc.debugger.on('message',(_,method,p)=>{if(method==='Fetch.requestPaused')wc.debugger.sendCommand('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'text/html'}],body:Buffer.from(${JSON.stringify(fixture)}).toString('base64')}).catch(()=>{});});wc.debugger.sendCommand('Fetch.enable',{patterns:[{urlPattern:'https://*'}]}).catch(()=>{});});require(${JSON.stringify(project+'/src/main.js')});`);
+ app=await _electron.launch({executablePath:project+'/node_modules/electron/dist/electron',args:[harness,'--ozone-platform=wayland'],timeout:20000});
+ let win;for(let i=0;i<60;i++){win=app.windows().find(p=>p.url().endsWith('/index.html'));if(win)break;await new Promise(r=>setTimeout(r,100))}assert(win);win.setDefaultTimeout(12000);
+ await win.locator('#composerToggle').waitFor();assert.equal(await win.locator('footer.bottom').isVisible(),false);
+ await win.evaluate(async()=>{await window.deck.setLayout(5);for(let i=0;i<5;i++)await window.deck.assignSurface(i,'claude-'+(i+1))});
+ await win.waitForFunction(()=>document.querySelectorAll('.claude-companion').length===5);
+ const pets=await win.locator('.claude-companion').evaluateAll(els=>els.map(e=>({account:e.dataset.account,image:getComputedStyle(e.querySelector('.claude-pet-sprite')).backgroundImage,title:e.title})));
+ assert.deepEqual(pets.map(p=>p.account),['1','2','3','4','5']);assert(pets.every(p=>p.image.includes('axolotls-v1.png')&&p.title.includes('Axolotl')));
+ await win.evaluate(()=>window.deck.setLayout(2));await win.waitForFunction(()=>document.querySelectorAll('.pane-frame').length===2);
+ const view=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].contentView.children.find(v=>v.webContents?.getURL().startsWith('https:')).webContents.id);
+ await app.evaluate(({webContents},id)=>webContents.fromId(id).executeJavaScript('window.keepMe=42'),view);
+ const floating=await app.evaluate(async({webContents},id)=>{const wc=webContents.fromId(id);return wc.executeJavaScript(`new Promise(resolve=>setTimeout(()=>{const pet=document.getElementById('deck-floating-pet');const initial=pet?.offsetWidth;pet?.dispatchEvent(new PointerEvent('pointerdown',{button:0,clientX:0,clientY:0,pointerId:1}));pet?.dispatchEvent(new PointerEvent('pointerup',{pointerId:1}));const expanded=pet?.offsetWidth;document.querySelector('textarea').focus();setTimeout(()=>resolve({initial,expanded,hidden:pet?.style.visibility}),220)},300))`)},view);
+ assert.equal(floating.initial,112);assert.equal(floating.expanded,164);assert.equal(floating.hidden,'hidden');
+ await win.locator('.pane-reduce').first().click();await win.waitForFunction(()=>document.querySelectorAll('.pane-frame').length===1);
+ assert.equal(await app.evaluate(({webContents},id)=>webContents.fromId(id).executeJavaScript('window.keepMe'),view),42);
+ await win.evaluate(()=>window.deck.restoreSurface('claude-1'));await win.waitForFunction(()=>document.querySelectorAll('.pane-frame').length===2);
+ assert.equal(await app.evaluate(({webContents},id)=>webContents.fromId(id).executeJavaScript('window.keepMe'),view),42);
+ await win.locator('#composerToggle').click();await win.waitForFunction(()=>!document.querySelector('footer').hidden);
+ const bounds=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].contentView.children.filter(v=>v.webContents).map(v=>v.getBounds()));
+ const footer=await win.locator('footer').boundingBox();assert(bounds.every(b=>b.y+b.height<=footer.y));
+ await win.locator('#composerToggle').click();
+ await app.evaluate(({webContents},id)=>webContents.fromId(id).executeJavaScript("document.querySelector('[data-testid=chat-input-stop]').style.display='block'"),view);
+ await win.waitForSelector('.claude-companion[data-state=working]');
+ const frames=await app.evaluate(async({webContents},id)=>webContents.fromId(id).executeJavaScript(`new Promise(resolve=>{const seen=new Set();let n=0;const timer=setInterval(()=>{seen.add(document.getElementById('deck-floating-pet')?.dataset.frame);if(++n===12){clearInterval(timer);resolve([...seen])}},100)})`),view);
+ assert(frames.length>=3,'typing uses distinct sprite frames, not a whole-sprite wobble');
+
+ await app.evaluate(({webContents},id)=>webContents.fromId(id).executeJavaScript("document.querySelector('[data-testid=chat-input-stop]').style.display='none'"),view);
+ await win.waitForSelector('.claude-companion[data-state=done]');
+ await win.evaluate(async()=>{await window.deck.minimizePane(0);await window.deck.minimizePane(1)});assert(await win.locator('#reducedEmpty').isVisible());
+ await win.evaluate(()=>window.deck.restoreSurface('claude-2'));await win.waitForFunction(()=>document.querySelectorAll('.pane-frame').length===1);
+ console.log('Workspace PC validé : vrais WebContentsViews conservés après réduction, restauration, saisie à la demande sans recouvrement, signal DOM working/done, tous panneaux réduits.');
+}finally{if(app)await app.close();fs.rmSync(profile,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});

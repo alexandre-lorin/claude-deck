@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Session Manager — Doctor</title>
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --bg-elevated: #21252b;
+    --bg-card: #1f232a;
+    --border: #2a2a2a;
+    --text: #ddd;
+    --text-dim: #888;
+    --text-faint: #666;
+    --blue: #5e81ac;
+    --blue-hover: #81a1c1;
+    --green: #a3be8c;
+    --orange: #d08770;
+    --red: #bf616a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 640px;
+    margin: 40px auto;
+    padding: 0 20px 40px;
+  }
+  h1 { font-size: 18px; color: #fff; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: var(--text-faint); margin-bottom: 20px; }
+
+  button#run {
+    padding: 10px 16px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms;
+  }
+  button#run:hover { background: var(--blue-hover); }
+  button#run:disabled { background: #3a3a3a; cursor: default; }
+
+  /* Score de santé */
+  #health {
+    display: none;
+    margin-top: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  #health.show { display: block; }
+  .health-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .health-title { font-size: 13px; font-weight: 600; color: #eceff4; }
+  .health-pct { font-size: 22px; font-weight: 800; }
+  .health-pct.ok { color: var(--green); }
+  .health-pct.warn { color: var(--orange); }
+  .health-pct.fail { color: var(--red); }
+  .health-bar-track { background: #14171c; border-radius: 6px; height: 8px; overflow: hidden; }
+  .health-bar-fill { height: 100%; border-radius: 6px; transition: width 400ms ease; }
+  .health-bar-fill.ok { background: var(--green); }
+  .health-bar-fill.warn { background: var(--orange); }
+  .health-bar-fill.fail { background: var(--red); }
+  .health-summary { font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+
+  /* Catégories (résumé compact + détail dépliable) */
+  #categories { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .category {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .category-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .category-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .category-dot.ok { background: var(--green); }
+  .category-dot.warn { background: var(--orange); }
+  .category-dot.fail { background: var(--red); }
+  .category-name { font-size: 12px; font-weight: 600; color: #eceff4; flex-shrink: 0; }
+  .category-summary { font-size: 11px; color: var(--text-dim); flex: 1; }
+  .category-chevron { font-size: 10px; color: var(--text-faint); transition: transform 150ms; }
+  .category.open .category-chevron { transform: rotate(90deg); }
+
+  .category-detail { display: none; border-top: 1px solid var(--border); }
+  .category.open .category-detail { display: block; }
+  .check {
+    display: flex;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-top: 1px solid #1c1f24;
+    align-items: flex-start;
+  }
+  .check:first-child { border-top: none; }
+  .check .icon { flex-shrink: 0; width: 16px; }
+  .check .label { color: #ccc; }
+  .check .detail { color: var(--text-faint); font-size: 11px; margin-top: 2px; }
+  .check.pass .icon { color: var(--green); }
+  .check.warn .icon { color: var(--orange); }
+  .check.fail .icon { color: var(--red); }
+
+  #fix-actions {
+    margin-top: 14px;
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #fix-actions.show { display: flex; }
+  #fix-actions button {
+    background: #3b4252;
+    color: #ddd;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 150ms;
+  }
+  #fix-actions button:hover { background: #4c566a; }
+  #fix-actions button#export-before-fix { background: #2e2417; color: #88c0d0; border: 1px solid #3a3a3a; }
+  #fix-actions button#export-before-fix:hover { background: #38301f; }
+
+  a.back { color: #88c0d0; font-size: 11px; display: inline-block; margin-top: 24px; text-decoration: none; }
+  a.back:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <h1>🩺 Santé de Session Manager</h1>
+  <div class="subtitle">Storage, sessions, permissions, icônes et raccourci clavier — en un coup.</div>
+
+  <button id="run">Lancer le diagnostic</button>
+
+  <div id="health">
+    <div class="health-top">
+      <div class="health-title">État général</div>
+      <div class="health-pct" id="health-pct">—</div>
+    </div>
+    <div class="health-bar-track"><div class="health-bar-fill" id="health-bar" style="width:0%"></div></div>
+    <div class="health-summary" id="health-summary"></div>
+  </div>
+
+  <div id="categories"></div>
+
+  <div id="fix-actions">
+    <button id="fix-orphan-ids">Réparer (sessions sans id)</button>
+    <button id="export-before-fix">Exporter un backup avant réparation</button>
+  </div>
+
+  <a class="back" href="options.html">← Retour aux préférences</a>
+
+  <script src="doctor.js"></script>
+</body>
+</html>

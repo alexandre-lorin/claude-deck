@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Session Manager — Préférences</title>
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --bg-elevated: #21252b;
+    --bg-input: #262626;
+    --border: #333;
+    --text: #ddd;
+    --text-dim: #888;
+    --text-faint: #666;
+    --blue: #5e81ac;
+    --blue-hover: #81a1c1;
+    --green: #a3be8c;
+    --cyan: #88c0d0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 0 20px 60px;
+  }
+  h1 { font-size: 18px; color: #fff; margin-bottom: 4px; }
+  .version { font-size: 11px; color: var(--text-faint); margin-bottom: 28px; }
+
+  .section {
+    margin-bottom: 24px;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .section-title {
+    background: var(--bg-elevated);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #eceff4;
+  }
+  .section-body { padding: 14px; }
+
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: #ccc;
+    margin-bottom: 8px;
+  }
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  input[type="range"] { flex: 1; accent-color: var(--blue); }
+  .range-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    min-width: 34px;
+    text-align: right;
+  }
+  .hint { font-size: 11px; color: var(--text-faint); margin-top: 6px; }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #ccc;
+    cursor: pointer;
+  }
+
+  .shortcut-box {
+    background: #1c2027;
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #bbb;
+  }
+  .shortcut-box code {
+    background: #12151a;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, a.button {
+    display: inline-block;
+    background: #3b4252;
+    color: #ddd;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 150ms;
+  }
+  button:hover, a.button:hover { background: #4c566a; }
+  a.button.doctor { background: #2e2417; color: var(--cyan); border: 1px solid #3a3a3a; }
+  a.button.doctor:hover { background: #38301f; }
+
+  #save-main {
+    background: var(--blue);
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  #save-main:hover { background: var(--blue-hover); }
+  #saved { font-size: 12px; color: var(--green); margin-top: 10px; min-height: 16px; }
+
+  /* Sites IA (V9) */
+  .ai-site-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ai-site-row input {
+    background: var(--bg-input);
+    border: 1px solid #3a3a3a;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11px;
+    width: 100%;
+  }
+  .ai-site-row .remove-btn {
+    background: #4c1d1d;
+    color: #d08770;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .ai-site-row .remove-btn:hover { background: #632424; }
+  #add-ai-site {
+    background: #3b4252;
+    margin-top: 4px;
+  }
+  .ai-site-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+  <h1>⚙ Préférences</h1>
+  <div class="version" id="version">Session Manager</div>
+
+  <div class="section">
+    <div class="section-title">🤖 Sites IA</div>
+    <div class="section-body">
+      <div class="field">
+        <label>Liste des sites ouverts par "Ouvrir mes sites IA"</label>
+        <div class="ai-site-labels">
+          <span>Nom</span><span>URL</span><span>Container</span><span></span>
+        </div>
+        <div id="ai-sites-list"></div>
+        <button id="add-ai-site" type="button">+ Ajouter un site</button>
+        <div class="hint">
+          Le "Container" est le nom du container Firefox utilisé pour isoler
+          la session (créé automatiquement s'il n'existe pas — nécessite
+          Firefox, pas de containers sur Chrome/Brave/Edge). Deux entrées
+          avec le même site mais un container différent = deux comptes
+          séparés (ex: "Claude" / "Claude Dev").
+        </div>
+      </div>
+      <div class="field">
+        <label>Raccourci clavier</label>
+        <div class="shortcut-box">
+          À configurer dans <code>chrome://extensions/shortcuts</code> — cherche
+          "Session Manager" et assigne un raccourci à la commande "Ouvrir tous les sites IA dans leurs containers".
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📚 Historique</div>
+    <div class="section-body">
+      <div class="field">
+        <label for="max-sessions">Sessions conservées</label>
+        <div class="range-row">
+          <input type="range" id="max-sessions" min="5" max="200" step="5">
+          <span class="range-value" id="max-sessions-value">50</span>
+        </div>
+        <div class="hint">Au-delà, les plus anciennes sont supprimées automatiquement à la capture suivante.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⌨ Raccourcis</div>
+    <div class="section-body">
+      <div class="field">
+        <label>Capture rapide (sans ouvrir le popup)</label>
+        <div class="shortcut-box">
+          À configurer dans <code>chrome://extensions/shortcuts</code> — cherche
+          "Session Manager" et assigne un raccourci à la commande "Capture rapide de la session".
+        </div>
+      </div>
+      <div class="field">
+        <label class="checkbox-row" for="notify-capture">
+          <input type="checkbox" id="notify-capture">
+          Notification système après une capture rapide
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🛠 Maintenance</div>
+    <div class="section-body">
+      <div class="field">
+        <label>Diagnostic</label>
+        <div class="btn-row">
+          <a class="button doctor" href="doctor.html" target="_blank">🩺 Ouvrir le mode Doctor</a>
+        </div>
+      </div>
+      <div class="field">
+        <label>Sauvegarde de l'historique complet</label>
+        <div class="btn-row">
+          <button id="export-all">Exporter tout</button>
+          <button id="import-trigger">Importer</button>
+          <input type="file" id="import-file" accept="application/json" style="display:none">
+        </div>
+        <div class="hint" id="import-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <button id="save-main">Enregistrer</button>
+  <div id="saved"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

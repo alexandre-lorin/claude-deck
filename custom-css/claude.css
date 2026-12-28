@@ -1,0 +1,77 @@
+/* Deck Terminal — JetBrains Mono, commun aux cinq comptes Claude.
+   Aucun display/visibility/opacity forcé, aucune barre latérale supprimée.
+   Les boutons vocaux conservent leur état et leurs icônes natifs. */
+:root, .light, .dark, [data-theme="light"], [data-theme="dark"] {
+  color-scheme: dark !important;
+  --deck-mono: "JetBrains Mono", "JetBrainsMono Nerd Font Mono", monospace;
+  --font-sans: var(--deck-mono) !important;
+  --font-serif: var(--deck-mono) !important;
+  --font-mono: var(--deck-mono) !important;
+  --font-claude-message: var(--deck-mono) !important;
+  --bg-000: 216 20% 9% !important;
+  --bg-100: 216 24% 5% !important;
+  --bg-200: 216 19% 11% !important;
+  --bg-300: 216 16% 15% !important;
+  --bg-400: 216 14% 21% !important;
+  --bg-500: 216 12% 28% !important;
+  --text-000: 210 17% 92% !important;
+  --text-100: 210 14% 84% !important;
+  --text-200: 212 12% 73% !important;
+  --text-300: 214 10% 62% !important;
+  --text-400: 214 9% 55% !important;
+  --text-500: 214 8% 47% !important;
+  --border-100: 214 13% 55% !important;
+  --border-200: 214 12% 43% !important;
+  --border-300: 214 11% 32% !important;
+  --accent-main-100: 202 28% 64% !important;
+  --accent-main-200: 202 31% 73% !important;
+  --color-bg-000: hsl(var(--bg-000)) !important;
+  --color-bg-100: hsl(var(--bg-100)) !important;
+  --color-bg-200: hsl(var(--bg-200)) !important;
+  --color-bg-300: hsl(var(--bg-300)) !important;
+  --color-text-000: hsl(var(--text-000)) !important;
+  --color-text-100: hsl(var(--text-100)) !important;
+  --color-text-200: hsl(var(--text-200)) !important;
+  --color-text-300: hsl(var(--text-300)) !important;
+}
+html { font-size: 14px !important; }
+body, h1, h2, h3, h4, h5, h6, p, li, a, button, input, textarea,
+select, label, pre, code, kbd, [contenteditable="true"],
+.font-claude-message, .font-sans, .font-serif, .font-mono {
+  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font Mono", monospace !important;
+  font-variant-ligatures: none;
+}
+html, body {
+  background-color: #0b0e12 !important;
+  color: #cdd3dc !important;
+  scrollbar-width: thin;
+  scrollbar-color: #343c48 #0b0e12;
+}
+main, nav, aside, header {
+  background-color: #0b0e12 !important;
+  color: #cdd3dc !important;
+}
+h1 { font-size: clamp(18px, 2.2vw, 25px) !important; line-height: 1.5 !important; font-weight: 500 !important; }
+h2 { font-size: 18px !important; }
+.font-claude-message { font-size: 14px !important; line-height: 1.75 !important; }
+[role="dialog"], [role="menu"], [role="listbox"] {
+  background-color: #13171e !important;
+  color: #cdd3dc !important;
+  border-color: #303844 !important;
+  border-radius: 4px !important;
+}
+/* Le fond appartient au conteneur natif : pas de rectangle dans l'éditeur. */
+textarea, [contenteditable="true"] {
+  background-color: transparent !important;
+  color: #dce2ea !important;
+  caret-color: #9abaca !important;
+}
+textarea::placeholder, input::placeholder { color: #858f9e !important; }
+button, input, textarea { border-radius: 4px !important; }
+/* Uniquement les commandes vocales identifiées ; aucun changement d'affichage. */
+button:is([aria-label*="micro" i], [aria-label*="dict" i], [aria-label*="voice" i], [aria-label*="vocal" i]) {
+  flex-shrink: 0 !important;
+  color: #cdd3dc !important;
+}
+:focus-visible { outline-color: #9abaca !important; }
+::selection { background-color: #30434f !important; color: #edf3f7 !important; }

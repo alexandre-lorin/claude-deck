@@ -1,0 +1,19 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+
+# Local user data, app state and credentials must never be published.
+deck-v3.json
+activation.json
+settings.json
+jobs.json
+cookies*
+*.pem
+*.key
+*.token
+exports/
+downloads/
+profiles/
+userData/

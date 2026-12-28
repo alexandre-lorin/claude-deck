@@ -1,0 +1,66 @@
+<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deck V4</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="workspace-polish.css"><link rel="stylesheet" href="neon-theme.css"></head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 19.8 7.3v9.4L12 21.2l-7.8-4.5V7.3L12 2.8Z" opacity=".45"/><path d="M7.2 9.4 12 12l4.8-2.6M12 12v5.4"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><circle cx="7.2" cy="9.4" r="1.4" fill="currentColor" stroke="none"/><circle cx="16.8" cy="9.4" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="17.4" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+    <div><strong>Deck</strong><span>Atelier IA</span></div>
+    <span class="version">V4</span>
+  </div>
+  <div id="fleetTelemetry" class="fleet-telemetry" aria-live="polite"></div>
+  <button id="commandBtn" class="command-trigger"><span class="cmd-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 2.9 2.9"/></svg></span><b>Palette de commandes</b><kbd>Ctrl K</kbd></button>
+
+  <div class="label label-row"><span class="label-title">COMPTES CLAUDE <em id="claudeCount" class="section-count">0/5</em></span><button id="allMenusBtn" class="all-menus" title="Ouvrir ou replier les menus des cinq comptes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg><span>Menus</span></button></div>
+  <div id="claudeList" class="surface-list"></div>
+  <button id="manualProfilesBtn" class="command-trigger manual-profiles-trigger"><span>＋</span><b>Préparer profils V7–V11</b></button>
+  <p id="quotaSummary" class="quota-summary" aria-live="polite">Surveillance des alertes Claude</p>
+
+  <div class="label label-row"><span class="label-title">SERVICES IA <em id="appCount" class="section-count">0/0</em></span><button id="addSiteBtn" title="Ajouter un service web" aria-label="Ajouter un service web"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button></div>
+  <div id="appList" class="surface-list"></div>
+
+  <div class="label label-row"><span class="label-title">WORKSPACES <em id="presetCount" class="section-count">0</em></span><button id="savePresetBtn" title="Sauvegarder ce workspace" aria-label="Sauvegarder ce workspace"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button></div>
+  <div id="presetList" class="preset-list"></div>
+
+  <section class="activation-box" id="activationBox">
+    <div class="activation-head">
+      <button id="activateBtn" title="Envoie dis yo aux cinq conversations Activation Tokens">Activation Tokens</button>
+    </div>
+    <p id="activationSummary">« dis yo » → 5 comptes</p>
+    <div id="activationResults" aria-live="polite"></div>
+    <button id="retryActivationBtn" hidden>Réessayer uniquement les échecs</button>
+  </section>
+
+  <div class="sidebar-foot"><div><b>Ctrl + 1…5</b><span>Claude → panneau actif</span></div><div><b>Alt + 1…9</b><span>sélectionne un panneau</span></div><div><b>Ctrl + K</b><span>palette de commandes</span></div></div>
+</aside>
+<header class="topbar">
+  <div class="nav">
+    <button id="back" title="Précédent" aria-label="Précédent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 6 8l4.5 4.5"/></svg></button>
+    <button id="forward" title="Suivant" aria-label="Suivant"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5 10 8l-4.5 4.5"/></svg></button>
+    <button id="reload" title="Actualiser" aria-label="Actualiser"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.35-3.42"/><path d="M13 3.3v2.6h-2.6"/></svg></button>
+    <button id="home" title="Accueil du service" aria-label="Accueil du service"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 7.4 8 3l5.4 4.4"/><path d="M4.2 6.5V13h7.6V6.5"/></svg></button>
+  </div>
+  <div class="address-wrap"><span id="activeDot" class="dot loading"></span><input id="address" autocomplete="off" spellcheck="false" value=""><span id="activeName">Claude 1</span></div>
+  <div class="top-actions">
+    <div class="layout-switch"><button data-layout="1" class="active">1</button><button data-layout="2">2</button><button data-layout="4">4</button><label title="Nombre de panneaux">N<input id="paneCount" type="number" min="1" step="1" value="1" aria-label="Nombre de panneaux"></label></div>
+    <button id="externalBtn" title="Ouvrir dans le navigateur" aria-label="Ouvrir dans le navigateur"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.8a1.3 1.3 0 0 0-1.3 1.3v7.4a1.3 1.3 0 0 0 1.3 1.3h7.4a1.3 1.3 0 0 0 1.3-1.3V9.5"/><path d="M9.5 2.5h4v4"/><path d="M8 8l5.5-5.5"/></svg></button>
+    <button id="cssBtn" class="accent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5.5" cy="4.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="8" r="1.3" fill="currentColor"/><circle cx="7" cy="11.5" r="1.3" fill="currentColor"/></svg><span>Apparence</span></button>
+    <button id="composerToggle" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6.5 8 3 11.5"/><path d="M8.2 11.5H13"/></svg><span>Saisie</span></button>
+    <button id="moreBtn" title="Autres commandes" aria-label="Autres commandes"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.5" cy="8" r="1.25"/></svg></button>
+    <button id="resetBtn" class="danger" hidden>Réinitialiser</button>
+  </div>
+</header>
+<div id="paneOverlay" class="pane-overlay"></div><div id="reducedEmpty" hidden>Tous les panneaux sont réduits.<br><small>Retrouvez-les dans la barre latérale.</small></div>
+<footer class="bottom" hidden>
+  <div class="composer-v4">
+    <div class="composer-top"><div id="statusStrip" class="status-strip"></div><div class="privacy">sessions isolées · diffusion · capture</div></div>
+    <div class="prompt-row"><textarea id="globalPrompt" rows="2" placeholder="Prompt global… Ctrl+Entrée = panneau actif · Ctrl+Maj+Entrée = tous les panneaux visibles"></textarea><button id="sendActiveBtn">Envoyer actif</button><button id="broadcastBtn" class="accent">Diffuser</button><button id="compareBtn">Comparer</button></div>
+  </div>
+</footer>
+
+<div id="cssModal" class="modal hidden"><div class="modal-card appearance-card"><div class="modal-head"><div><strong id="cssTitle">Apparence</strong><span id="cssScope"></span></div><button data-close="cssModal" aria-label="Fermer les réglages">×</button></div><div class="appearance-options"><div><button id="deckThemeBtn" class="accent">Terminal · JetBrains Mono</button><button id="nativeThemeBtn">Style d’origine</button></div><p>Les pages sont temporairement masquées pendant les réglages. Appliquer les réaffiche.</p><span id="cssPath" role="status"></span></div><details class="appearance-advanced" id="cssAdvanced"><summary>CSS personnalisé</summary><textarea id="cssEditor" aria-label="CSS partagé par les comptes de ce service" spellcheck="false"></textarea></details><div class="modal-actions"><span>Réappliqué automatiquement au chargement.</span><button id="saveCss" class="accent">Appliquer</button></div></div></div>
+<div id="siteModal" class="modal hidden"><div class="modal-card compact"><div class="modal-head"><div><strong>Ajouter un service web</strong><span>Session et CSS indépendants.</span></div><button data-close="siteModal" aria-label="Fermer">×</button></div><div class="form"><label>Nom<input id="siteName" placeholder="NotebookLM"></label><label>URL<input id="siteUrl" placeholder="https://notebooklm.google.com/"></label></div><div class="modal-actions"><span>L'URL reste dans sa propre session Chromium.</span><button id="createSite" class="accent">Ajouter</button></div></div></div>
+<div id="manualProfilesModal" class="modal hidden"><div class="modal-card manual-profile-card"><div class="modal-head"><div><strong>Profils Google V7–V11</strong><span>Adresses prévues · connexion manuelle · aucune création de compte</span></div><button data-close="manualProfilesModal" aria-label="Fermer">×</button></div><div class="profile-form"><p>Choisissez les conteneurs à préparer. Ils restent inactifs jusqu'à leur ouverture. Copiez l'adresse, puis connectez-vous sur le site officiel. Aucun mot de passe n'est demandé ni stocké par Deck.</p><div id="manualProfileList"></div><button id="manualSelectAll" type="button">Tout sélectionner</button></div><div class="modal-actions"><span id="manualProfileStatus" role="status">Identités prévues, non vérifiées.</span><button id="prepareManualProfiles" class="accent">Préparer la sélection</button></div></div></div>
+<div id="presetModal" class="modal hidden"><div class="modal-card tiny"><div class="modal-head"><div><strong>Sauvegarder le workspace</strong><span>Disposition + services actuellement ouverts.</span></div><button data-close="presetModal" aria-label="Fermer">×</button></div><div class="form"><label>Nom<input id="presetName" placeholder="Recherche 4 panneaux"></label></div><div class="modal-actions"><span></span><button id="createPreset" class="accent">Sauvegarder</button></div></div></div>
+
+
+<div id="compareModal" class="modal hidden"><div class="modal-card compare-card"><div class="modal-head"><div><strong>Comparateur de réponses</strong><span>Capture la dernière réponse détectée dans chaque panneau visible.</span></div><button data-close="compareModal" aria-label="Fermer">×</button></div><div id="compareGrid" class="compare-grid"></div><div class="modal-actions"><span>Les sélecteurs sont heuristiques et peuvent nécessiter un adaptateur si un site change son DOM.</span><button id="refreshCompare">Rafraîchir</button></div></div></div>
+<div id="toast" class="toast"></div><script src="../assets/claude/pets.js"></script><script src="companion.js"></script><script src="renderer.js"></script></body></html>

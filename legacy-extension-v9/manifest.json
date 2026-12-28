@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Session Manager — Capture",
+  "version": "0.9.0",
+  "description": "Capture les onglets ouverts de la fenêtre courante et les sauvegarde en JSON local. Ouvre aussi tes sites IA favoris dans leurs containers Firefox dédiés.",
+  "permissions": ["tabs", "downloads", "storage", "windows", "notifications", "contextualIdentities"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capturer la session"
+  },
+  "icons": {
+    "48": "icons/icon48.png"
+  },
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "quick-capture": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Capture rapide de la session (sans popup)"
+    },
+    "open-ai-tabs": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+A",
+        "mac": "Command+Shift+A"
+      },
+      "description": "Ouvrir tous les sites IA dans leurs containers"
+    }
+  }
+}

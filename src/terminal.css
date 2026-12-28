@@ -1,0 +1,118 @@
+/* Habillage du shell Deck, sans modifier les dimensions des vues Electron. */
+:root {
+  color-scheme: dark;
+  --deck-mono: "JetBrains Mono", "JetBrainsMono Nerd Font Mono", monospace;
+  --bg: #0b0e12;
+  --panel: #10141a;
+  --panel2: #171d25;
+  --line: #2a323d;
+  --text: #cdd3dc;
+  --muted: #8792a2;
+  --accent: #9abaca;
+}
+body, button, input, textarea, select, kbd, pre, code {
+  font-family: var(--deck-mono) !important;
+  font-variant-ligatures: none;
+}
+.sidebar, .topbar, .bottom { background: #0b0e12; }
+.sidebar, textarea, .appearance-advanced { scrollbar-width: thin; scrollbar-color: #343c48 #0b0e12; }
+.sidebar-foot, .command-trigger, .address-wrap { background: #10141a; }
+button, input, textarea, .avatar, .brand-mark, .sidebar-foot,
+.address-wrap, .layout-switch, .modal-card, .palette-card, .compare-item, .toast {
+  border-radius: 4px !important;
+}
+.brand-mark { background: #192630; border: 1px solid #405564; color: #b7cedb; }
+.surface.active { background: #17202a; border-color: #3a4d5d; }
+.surface:hover { background: #141b23; }
+.service-claude { background: #17232d; color: #adc4d5; }
+.surface-copy small { font-size: 10px; }
+.label { font-size: 10px; color: #7b8899; letter-spacing: .1em; }
+.pane-tag { border-radius: 3px; box-shadow: none; backdrop-filter: none; background: #10151c; }
+.pane-tag.selected { border-color: #7896aa; box-shadow: none; }
+.pane-tag.selected .pane-select>span { background: #243641; color: #c5dae5; }
+.topbar .accent, .modal .accent, .prompt-row button.accent {
+  background: #17252f; border-color: #405969; color: #b6d0df;
+}
+.dot { box-shadow: none !important; }
+.prompt-row textarea { font-size: 12px; line-height: 1.5; }
+.appearance-options [role="status"] { color: #b6d0df; }
+/* Les options usuelles restent visibles, le code CSS est un réglage avancé. */
+.appearance-card { height: auto; max-height: 85vh; grid-template-rows: 64px auto auto 60px; }
+.appearance-advanced { min-height: 0; overflow: auto; border-top: 1px solid var(--line); }
+.appearance-advanced summary { padding: 14px 18px; cursor: pointer; font-size: 12px; color: var(--muted); }
+.appearance-advanced textarea { display: block; width: 100%; height: 32vh; min-height: 140px; }
+
+.pane-tag{padding:0 3px;gap:2px;cursor:default}
+.pane-select,.pane-sidebar-toggle{border:0;background:transparent;color:inherit;height:24px;cursor:pointer}
+.pane-select{display:flex;align-items:center;gap:7px;padding:0 5px}
+.pane-sidebar-toggle{width:27px;padding:0;border-left:1px solid var(--line);font-size:14px}
+.pane-sidebar-toggle:hover{background:#243641;color:#e0edf4}
+.pane-sidebar-toggle:focus-visible{outline:1px solid #9abaca;outline-offset:-2px}
+/* Cadres réservés autour des vues natives : les sites ne les recouvrent pas. */
+.pane-overlay{display:block;padding:0}
+.pane-frame{position:absolute;border:2px solid #627384;background:#101720;pointer-events:none;box-sizing:border-box;overflow:hidden}
+.pane-frame.selected{border-color:var(--pane-accent,#bdd3e1);box-shadow:0 0 0 1px var(--pane-accent,#bdd3e1)}
+.pane-frame .pane-tag{height:32px;width:100%;justify-self:stretch;margin:0;border:0;border-radius:0;background:#17212d;padding:0 6px;border-bottom:1px solid #526577;justify-content:space-between;align-items:center;color:#cbd6e3}
+.pane-frame.selected .pane-tag{background:#223343;color:#f1f6fb}
+.pane-frame .pane-select{min-width:0}
+.pane-frame .pane-select b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane-frame .pane-select>span{border-radius:2px;background:var(--pane-accent);color:#101720}
+.pane-frame .pane-sidebar-toggle{height:26px}
+.layout-switch label{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:10px;padding-left:3px}
+.layout-switch input{width:42px;height:26px;background:#111b25;border:1px solid #445569;color:var(--text);padding:0 3px;font-size:12px}
+.status-strip{flex:1;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#435568 #101720}
+.status-strip .mini{height:20px}
+.composer-top{gap:10px}.privacy{display:none}
+.mini{flex-shrink:0}
+.topbar{gap:8px}
+.address-wrap{grid-template-columns:auto minmax(50px,1fr) auto}
+@media(max-width:1150px){.address-wrap #activeName{display:none}.privacy{display:none}.topbar{padding:0 8px}.top-actions{gap:4px}}
+.label-row .all-menus{width:auto;padding:0 6px;font-size:10px}
+.activation-box{margin-top:14px;padding:10px;border:1px solid #42576a;background:#101a24;border-radius:4px}
+.activation-box>button{width:100%;height:32px;border:1px solid #58768d;background:#203648;color:#d9ebf7;font-size:11px;cursor:pointer}
+.activation-box>button:disabled{opacity:.6;cursor:default}
+.activation-box p{font-size:10px;color:#9db4c6;margin:8px 0 0}
+.activation-result{display:flex;justify-content:space-between;align-items:center;font-size:10px;gap:4px;margin-top:6px}
+.activation-result.sent{color:#99d3ae}.activation-result.error{color:#ecb78c}
+.activation-result button{border:1px solid #435668;background:#172633;color:inherit;cursor:pointer}
+.activation-error{display:block;color:#ecb78c;font-size:9px;line-height:1.5;margin:3px 0}
+.sidebar-foot{position:static;margin-top:24px}
+/* Account limits remain visible outside the native web views. */
+.quota-badge{display:inline-block;margin-top:5px;padding:3px 5px;border:1px solid #435160;border-radius:3px;font-size:10px;line-height:1.35;color:#aab8c6;background:#15202a;white-space:normal;font-weight:600}
+.quota-badge.limited{color:#ffe4e7;background:#641f2b;border-color:#ff7d90}
+.quota-badge.warning{color:#ffe5b0;background:#493319;border-color:#dba555}
+.surface.quota-limited,.surface.quota-limited.active{border:2px solid #ec6c81;background:#2d151d}
+.surface.quota-warning{border-color:#c99853;background:#231e16}
+.surface-copy .quota-reset{color:#ffc1c9;white-space:normal;font-size:10px}
+.dot.limited{background:#ff7289;box-shadow:0 0 7px #b63850}.dot.warning{background:#f0bb61}
+.pane-frame.quota-limited,.pane-frame.quota-limited.selected{border-color:#ff7289;box-shadow:0 0 0 1px #ff7289}
+.pane-frame.quota-limited .pane-tag{background:#491c28;border-color:#ff7289}
+.pane-frame.quota-warning{border-color:#dba555}
+.pane-quota{margin-left:auto;min-width:0;overflow:hidden;white-space:nowrap}
+.pane-quota .quota-badge{margin:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+.quota-summary{font-size:10px;color:#9baec0;line-height:1.5;margin:10px 4px}
+.quota-summary.limited{font-weight:700;color:#ff9cad}
+.activation-result{font-size:11px;padding:6px;border:1px solid #3c4f60;line-height:1.5;border-radius:3px}
+.activation-result.confirmed{color:#b4ecc8;background:#163626;border-color:#4f8c65}
+.activation-result.error,.activation-result.limited{color:#ffd1d9;background:#491c28;border-color:#db6b7d}
+.activation-result.uncertain{color:#ffe0a5;background:#3f301b;border-color:#b58b50}
+.activation-result.sending{color:#d4e8ff;background:#1b304a;border-color:#5c8cbf}
+.activation-error{font-size:10px;color:#e4bbc3;padding:0 5px}
+#retryActivationBtn{margin-top:10px}
+#retryActivationBtn[hidden]{display:none}
+
+.pane-tag .pane-quota{display:block;width:auto;height:auto;max-width:55%;background:transparent;flex-shrink:1}
+.pane-tag .quota-badge{width:auto;height:auto;display:block}
+.pane-sidebar-toggle{flex-shrink:0}
+button.pane-quota{border:0;padding:0;color:inherit;cursor:pointer}
+button.pane-quota:hover .quota-badge{filter:brightness(1.15)}
+button.pane-quota:focus-visible{outline:2px solid #dbe8f5;outline-offset:2px}
+
+.activation-box button{font-family:inherit}
+#activationResults>button{display:block;width:100%;padding:7px;margin:4px 0;border:1px solid #58768d;border-radius:3px;background:#203648;color:#d9ebf7;font-size:10px;cursor:pointer}
+
+.account-row{margin-bottom:5px}
+.account-row>.surface{width:100%}
+.manual-limit{display:block;width:100%;padding:4px 8px;border:1px solid #364454;border-top:0;border-radius:0 0 3px 3px;background:#111923;color:#b9c7d3;font:inherit;font-size:10px;text-align:left;cursor:pointer}
+.manual-limit[aria-pressed="true"]{color:#ffd1d9;background:#491c28;border-color:#db6b7d}
+.manual-limit:hover{filter:brightness(1.25)}

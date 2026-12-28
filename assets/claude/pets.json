@@ -1,0 +1,132 @@
+{
+  "sheet": "axolotls-v1.png",
+  "width": 1983,
+  "height": 793,
+  "accounts": [
+    {
+      "account": 1,
+      "name": "Rose",
+      "color": "#E9A0CA",
+      "frames": {
+        "idle": [
+          39,
+          0,
+          381,
+          280
+        ],
+        "working": [
+          34,
+          280,
+          393,
+          560
+        ],
+        "sleeping": [
+          26,
+          560,
+          404,
+          793
+        ]
+      }
+    },
+    {
+      "account": 2,
+      "name": "Violet sombre",
+      "color": "#A18ADA",
+      "frames": {
+        "idle": [
+          412,
+          0,
+          756,
+          280
+        ],
+        "working": [
+          422,
+          280,
+          770,
+          560
+        ],
+        "sleeping": [
+          411,
+          560,
+          788,
+          793
+        ]
+      }
+    },
+    {
+      "account": 3,
+      "name": "Lavande",
+      "color": "#C8AAF1",
+      "frames": {
+        "idle": [
+          795,
+          0,
+          1140,
+          280
+        ],
+        "working": [
+          802,
+          280,
+          1155,
+          560
+        ],
+        "sleeping": [
+          804,
+          560,
+          1178,
+          793
+        ]
+      }
+    },
+    {
+      "account": 4,
+      "name": "Bleu",
+      "color": "#8DBAFF",
+      "frames": {
+        "idle": [
+          1179,
+          0,
+          1524,
+          280
+        ],
+        "working": [
+          1189,
+          280,
+          1546,
+          560
+        ],
+        "sleeping": [
+          1194,
+          560,
+          1569,
+          793
+        ]
+      }
+    },
+    {
+      "account": 5,
+      "name": "Turquoise",
+      "color": "#7BD5DA",
+      "frames": {
+        "idle": [
+          1569,
+          0,
+          1916,
+          280
+        ],
+        "working": [
+          1582,
+          280,
+          1939,
+          560
+        ],
+        "sleeping": [
+          1588,
+          560,
+          1964,
+          793
+        ]
+      }
+    }
+  ]
+}
